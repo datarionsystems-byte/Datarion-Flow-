@@ -1,0 +1,35 @@
+# STATUS
+
+Rule: README and the Devpost story may only claim what is under "Works".
+
+Last updated: 2026-12-03
+
+## Works (tested)
+- Triage logic as pure code in `src/lib/triage.js`: signal normalizing, prompt building, strict JSON checks, retry once, rule-based fallback. Tested locally with `node --test` (no Forge needed).
+- Demo signals in `fixtures/signals.json`, all labeled `origin: "demo"`.
+
+## Partial
+- Nothing yet.
+
+## Not built
+- Forge app (manifest, deploy, install link)
+- Webtrigger intake
+- Teamwork Graph connector
+- LLM call (Gemini / OpenRouter wrapper) inside Forge
+- Jira issue creation, dedup comments
+- Rovo agent
+- Rovo MCP tools
+- Command Center page
+- Gmail forwarder (Apps Script)
+
+## Phase 0 spikes (from AGENTS.md)
+- [ ] a. Forge hello world deployed and installed
+- [ ] b. graph:connector pushes one object
+- [ ] c. rovo:agent visible in Rovo chat (if not: use a Forge demo site)
+- [ ] d. rovo:mcp tool callable from a custom agent
+- [ ] e. Jira issue created through requestJira
+- [ ] f. Production deploy plus Sharing link installed from a second account
+
+## Notes for the agent that scaffolds Forge
+- `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
+- `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.

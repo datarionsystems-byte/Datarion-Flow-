@@ -1,0 +1,50 @@
+[
+  {
+    "id": "demo-investor-q4-1",
+    "channel": "gmail",
+    "sender": "Investor A",
+    "text": "Hi, can we get the Q4 metrics before Friday? We want to share them with our partners.",
+    "timestamp": "2026-12-03T08:00:00Z",
+    "origin": "demo"
+  },
+  {
+    "id": "demo-sales-stalled-deal",
+    "channel": "sales_dashboard",
+    "sender": "Sales dashboard",
+    "text": "Pipeline alert: a large deal has had no activity for 10 days. Stage: proposal sent. No follow-up is logged.",
+    "timestamp": "2026-12-03T08:05:00Z",
+    "origin": "demo"
+  },
+  {
+    "id": "demo-hiring-accepted",
+    "channel": "hiring_platform",
+    "sender": "Recruiting platform",
+    "text": "Senior ML engineer candidate accepted the offer. Needs onboarding and a start date.",
+    "timestamp": "2026-12-03T08:10:00Z",
+    "origin": "demo"
+  },
+  {
+    "id": "demo-ops-overheating",
+    "channel": "slack",
+    "sender": "#engineering",
+    "text": "Staging server keeps overheating and restarting. Two people lost work this morning.",
+    "timestamp": "2026-12-03T08:15:00Z",
+    "origin": "demo"
+  },
+  {
+    "id": "demo-noise-coffee",
+    "channel": "slack",
+    "sender": "#general",
+    "text": "Anyone want coffee?",
+    "timestamp": "2026-12-03T08:20:00Z",
+    "origin": "demo"
+  },
+  {
+    "id": "demo-investor-q4-2",
+    "channel": "gmail",
+    "sender": "Investor A",
+    "text": "Following up on the Q4 metrics I asked about. Any update? Our partner meeting is on Friday.",
+    "timestamp": "2026-12-03T09:00:00Z",
+    "origin": "demo"
+  }
+]

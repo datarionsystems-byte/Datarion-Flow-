@@ -2,6 +2,8 @@
 
 Read all of this before writing code. The human is a founder who orchestrates and does NOT code. Give copy-paste steps for anything he must do by hand. Save this file as AGENTS.md (and CLAUDE.md) at the repo root.
 
+ENVIRONMENT: The founder works from a PHONE. There is no local terminal or laptop. All work runs in the cloud (GitHub Codespaces, or Google Cloud Shell as backup). Never tell him to open a local terminal, install desktop software, or run a local browser flow. Use `forge login --email <email>` with an Atlassian scoped API token typed at the prompt (never ask him to paste the token into a chat). Keep every command to short, single-line, copy-paste blocks. Do all the typing and command running yourself where the tool allows, and ask him only to approve or paste a secret. Free-tier minutes are limited: do not leave processes running, and stop the codespace when idle.
+
 ## 0. Official facts (from the Devpost rules page, read Dec 3; re-check codegeist2026.devpost.com/rules)
 - Deadline: Tue 22 Dec 2026, 12:00 PT = 23:00 Nairobi. Our deadline: submit Mon 21 Dec evening.
 - Build a Forge app that integrates at least one of Jira, Confluence, JSM, Bitbucket, Teamwork Graph, Rovo.
