@@ -1,0 +1,19 @@
+modules:
+  webtrigger:
+    - key: intake
+      function: intake-fn
+      urlFormat: v2
+      response:
+        type: dynamic
+  function:
+    - key: intake-fn
+      handler: index.intake
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+  id: ari:cloud:ecosystem::app/10ee9a21-de50-49e1-b59b-f11ffde12054
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work

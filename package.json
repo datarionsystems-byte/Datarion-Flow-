@@ -1,0 +1,11 @@
+{
+  "name": "datarion-flow",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1"
+  }
+}
