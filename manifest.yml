@@ -14,6 +14,10 @@ app:
     memoryMB: 256
   id: ari:cloud:ecosystem::app/10ee9a21-de50-49e1-b59b-f11ffde12054
 permissions:
+  external:
+    fetch:
+      backend:
+        - address: https://generativelanguage.googleapis.com
   scopes:
     - read:jira-work
     - write:jira-work

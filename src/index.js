@@ -1,36 +1,18 @@
-import api, { route } from '@forge/api';
+import { RANK, json, header, queryParam, clean, labelOf } from './util.js';
+import { projectKey, searchIssues } from './jira.js';
+import { callGemini } from './gemini.js';
+import { commentOnDuplicate, createIssue } from './actions.js';
+import * as triageNs from './lib/triage.js';
+const triageLib = triageNs.default || triageNs;
 
-const json = (statusCode, obj) => ({
-  statusCode,
-  headers: { 'Content-Type': ['application/json'] },
-  body: JSON.stringify(obj),
-});
-const header = (req, name) => {
-  const h = req.headers || {};
-  const k = Object.keys(h).find((x) => x.toLowerCase() === name);
-  const v = k ? h[k] : undefined;
-  return Array.isArray(v) ? v[0] : v;
-};
-const queryParam = (req, name) => {
-  const v = (req.queryParameters || {})[name];
-  return Array.isArray(v) ? v[0] : v;
-};
-const adf = (text) => ({
-  type: 'doc',
-  version: 1,
-  content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
-});
+const { normalizeSignal, triageWithFallback } = triageLib;
 
-let cachedKey;
-async function projectKey() {
-  if (cachedKey) return cachedKey;
-  const res = await api.asApp().requestJira(route`/rest/api/3/project/search?query=Datarion`);
-  const data = await res.json();
-  const first = data.values && data.values[0];
-  if (!first) throw new Error('No Jira project matching "Datarion" is visible to the app');
-  cachedKey = first.key;
-  return cachedKey;
-}
+const CHANNEL_MAP = {
+  email: 'gmail', mail: 'gmail', gmail: 'gmail',
+  slack: 'slack', chat: 'slack',
+  sales: 'sales_dashboard', sales_dashboard: 'sales_dashboard',
+  hiring: 'hiring_platform', hiring_platform: 'hiring_platform',
+};
 
 export async function intake(req) {
   try {
@@ -39,26 +21,53 @@ export async function intake(req) {
     if (!expected || got !== expected) return json(401, { error: 'unauthorized' });
 
     const body = JSON.parse(req.body || '{}');
-    const text = String(body.text || '').trim();
+    const text = clean(body.text, 4000);
     if (!text) return json(400, { error: 'text is required' });
 
-    const key = await projectKey();
-    const res = await api.asApp().requestJira(route`/rest/api/3/issue`, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fields: {
-          project: { key },
-          issuetype: { name: 'Task' },
-          summary: text.slice(0, 120),
-          description: adf(`Signal (${body.channel || 'unknown'} from ${body.sender || 'unknown'}): ${text}`),
-          labels: ['datarion-flow'],
-        },
-      }),
+    const signal = normalizeSignal({
+      id: body.id,
+      channel: CHANNEL_MAP[String(body.channel || 'manual').toLowerCase()] || 'manual',
+      sender: clean(body.sender, 80) || 'unknown',
+      text,
+      timestamp: body.timestamp,
+      origin: body.origin === 'demo' ? 'demo' : 'real',
     });
-    const data = await res.json();
-    if (!res.ok) return json(502, { error: 'jira_error', status: res.status, detail: data });
-    return json(200, { ok: true, issue: data.key });
+
+    const key = await projectKey();
+    const open = await searchIssues(`project = "${key}" AND labels = "datarion-flow" AND statusCategory != Done ORDER BY created DESC`);
+    const related = open.map((i) => ({
+      key: i.key,
+      summary: i.fields && i.fields.summary,
+      status: i.fields && i.fields.status && i.fields.status.name,
+    }));
+
+    let usedLlm = false;
+    const callLlm = async (p) => {
+      const out = await callGemini(p);
+      usedLlm = true;
+      return out;
+    };
+    const result = await triageWithFallback(signal, callLlm, related);
+    const t = (result && result.triage) || result || {};
+    const source = (result && result.source) || (usedLlm ? 'gemini' : 'rules');
+
+    if (t.is_actionable === false) {
+      return json(200, { ok: true, action: 'filtered', reason: clean(t.why_it_matters || t.summary, 200), triage_source: source });
+    }
+
+    const dept = String(t.department || 'Ops');
+    const priority = RANK[t.priority] ? t.priority : 'Medium';
+    const dedup = labelOf(t.dedup_key);
+
+    const dup = await searchIssues(`project = "${key}" AND labels = "${dedup}" AND statusCategory != Done ORDER BY created ASC`);
+    if (dup.length) {
+      await commentOnDuplicate(dup[0], signal, t, priority, source);
+      return json(200, { ok: true, action: 'commented', issue: dup[0].key, triage_source: source });
+    }
+
+    const r = await createIssue({ key, signal, t, dept, priority, dedup, related, source });
+    if (!r.ok) return json(502, { error: 'jira_error', status: r.status, detail: r.data });
+    return json(200, { ok: true, action: 'created', issue: r.data.key, department: dept, priority, triage_source: source });
   } catch (e) {
     return json(500, { error: String((e && e.message) || e) });
   }

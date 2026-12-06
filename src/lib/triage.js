@@ -6,7 +6,7 @@
 // Pipeline: normalizeSignal -> buildTriagePrompt -> (LLM) -> parseModelJson
 //           -> validateTriage -> on failure retry once -> ruleBasedTriage.
 
-const crypto = require('node:crypto');
+const crypto = require('crypto');
 
 const CHANNELS = ['gmail', 'slack', 'sales_dashboard', 'hiring_platform', 'manual'];
 const ORIGINS = ['real', 'demo'];
