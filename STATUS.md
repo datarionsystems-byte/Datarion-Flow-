@@ -33,3 +33,7 @@ Last updated: 2026-12-03
 ## Notes for the agent that scaffolds Forge
 - `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
 - `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
+
+## Update Dec 6
+- Works: Forge app deployed and installed (dev); webtrigger intake with token creates a Jira issue (tested: KAN-1, KAN-2).
+- Not built yet: triage, graph, Rovo agent, MCP, UI.
