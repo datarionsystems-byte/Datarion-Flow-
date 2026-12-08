@@ -22,7 +22,13 @@ modules:
       description: |
         Lists the open Jira issues that Datarion Flow created from founder signals
         (investor email, sales, hiring, team chat), highest priority first.
-      inputs: {}
+        Can be limited to one department.
+      inputs:
+        department:
+          title: Department
+          type: string
+          required: false
+          description: "Optional: Investors, Sales, Hiring, Team or Ops"
     - key: explain-signal
       name: Explain a signal
       function: explain-signal-fn

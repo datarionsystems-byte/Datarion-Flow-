@@ -16,10 +16,12 @@ const brief = (i) => ({
 // Actions the Flow Agent can call. Same data and same pipeline as the intake webtrigger.
 export function makeAgentActions(deps) {
   return {
-    async listUrgent() {
+    async listUrgent(payload) {
       const key = await deps.projectKey();
+      const asked = clean(payload && payload.department, 30).toLowerCase();
+      const dept = lib.DEPARTMENTS.map((d) => d.toLowerCase()).includes(asked) ? asked : '';
       const issues = await deps.searchIssues(
-        `project = "${key}" AND labels = "datarion-flow" AND statusCategory != Done ORDER BY priority DESC, created DESC`
+        `project = "${key}" AND labels = "datarion-flow"${dept ? ` AND labels = "dept-${dept}"` : ''} AND statusCategory != Done ORDER BY priority DESC, created DESC`
       );
       return { count: issues.length, items: issues.map(brief) };
     },
