@@ -1,4 +1,19 @@
 modules:
+  graph:connector:
+    - key: flow-connector
+      name: Datarion Flow
+      icons:
+        light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+        dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      objectTypes:
+        - atlassian:document
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: upsert
+        supportsIncrementalSync: false
+      datasource:
+        onConnectionChange:
+          function: graph-connection-fn
   webtrigger:
     - key: intake
       function: intake-fn
@@ -6,6 +21,8 @@ modules:
       response:
         type: dynamic
   function:
+    - key: graph-connection-fn
+      handler: index.onConnectionChange
     - key: intake-fn
       handler: index.intake
     - key: list-urgent-fn
@@ -87,7 +104,7 @@ modules:
         - create-issue-from-text
       conversationStarters:
         - "What needs me today, and why?"
-        - "Explain KAN-8"
+        - "Explain my most urgent signal"
         - "Handle this: investor asks for the Q4 deck by Friday"
 app:
   runtime:
@@ -104,3 +121,7 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
+    - storage:app

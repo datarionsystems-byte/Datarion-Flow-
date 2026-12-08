@@ -66,5 +66,8 @@ export async function processSignal(signal, deps) {
 
   const r = await deps.createIssue({ key, signal, t, dept, priority, dedup: topic, hash, related, source });
   if (!r.ok) return { status: 502, body: { error: 'jira_error', status: r.status, detail: r.data } };
-  return { status: 200, body: { ok: true, action: 'created', issue: r.data.key, department: dept, priority, ...extra } };
+  const graph = deps.publish
+    ? await deps.publish([{ key: r.data.key, dept, priority, summary: clean(t.summary || signal.text, 150), source: signal.source }])
+    : 'off';
+  return { status: 200, body: { ok: true, action: 'created', issue: r.data.key, department: dept, priority, graph, ...extra } };
 }

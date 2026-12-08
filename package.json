@@ -6,6 +6,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@forge/api": "^8.5.1"
+    "@forge/api": "^8.5.1",
+    "@forge/kvs": "2.1.3",
+    "@forge/teamwork-graph": "5.4.1"
   }
 }

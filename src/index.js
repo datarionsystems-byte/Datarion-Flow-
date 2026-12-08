@@ -47,3 +47,4 @@ const agent = () => makeAgentActions({ ...makeDeps(), getIssue });
 export const listUrgent = (payload, context) => agent().listUrgent(payload, context);
 export const explainSignal = (payload, context) => agent().explainSignal(payload, context);
 export const createFromText = (payload, context) => agent().createFromText(payload, context);
+export { onConnectionChange } from './graph.js';
