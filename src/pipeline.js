@@ -43,7 +43,7 @@ export async function processSignal(signal, deps) {
   const result = await lib.triageWithFallback(signal, callLlm, related);
   const t = (result && result.triage) || result || {};
   const source = (result && result.source) || (usedLlm ? 'gemini' : 'rules');
-  const errors = ((result && result.errors) || []).slice(0, 3).map((e) => clean(e, 160));
+  const errors = ((result && result.errors) || []).slice(0, 3).map((e) => clean(e, 260));
   if (errors.length) console.log('triage fallback reasons:', JSON.stringify(errors));
   const extra = { triage_source: source, triage_errors: errors };
 

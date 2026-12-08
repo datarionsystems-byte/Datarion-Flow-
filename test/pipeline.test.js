@@ -88,3 +88,9 @@ test('provider chain: reports every failure when all providers fail', async () =
   const chain = makeChain([{ name: 'a', call: async () => { throw new Error('boom'); } }], 40);
   await assert.rejects(chain('x'), /a: boom/);
 });
+
+test('pickModel uses the first preferred model that is available, else the fallback', () => {
+  const { pickModel } = require('../src/lib/chain.js');
+  assert.equal(pickModel(['b', 'c'], ['a', 'c', 'b'], 'z'), 'c');
+  assert.equal(pickModel([], ['a'], 'z'), 'z');
+});

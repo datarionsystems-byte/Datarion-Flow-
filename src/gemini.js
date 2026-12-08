@@ -1,6 +1,7 @@
 import { fetch } from '@forge/api';
 
-const MODELS = ['gemini-2.5-flash'];
+// gemini-2.5-flash was retired for new keys (404). The 'latest' alias keeps working.
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-flash-latest'];
 
 export async function callGemini(prompt) {
   const key = process.env.GEMINI_API_KEY;
@@ -19,7 +20,7 @@ export async function callGemini(prompt) {
       });
       if (!res.ok) {
         let detail = '';
-        try { detail = (await res.text()).slice(0, 120); } catch (e) { detail = ''; }
+        try { detail = (await res.text()).slice(0, 160); } catch (e) { detail = ''; }
         throw new Error(`Gemini ${model} HTTP ${res.status} ${detail}`);
       }
       const data = await res.json();

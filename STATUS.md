@@ -34,6 +34,10 @@ Last updated: 2026-12-03
 - `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
 - `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
 
+## Update Dec 8 (11:20)
+- Works live (dev): dedup. Second signal about the same topic added a comment to KAN-7 instead of a new issue.
+- Found live: `gemini-2.5-flash` is retired (404) and Groq's `llama-3.3-70b-versatile` returned 404 for this key. Fix pushed: Gemini uses `gemini-flash-latest`; Groq model is discovered from `/models` (override with GROQ_MODEL / GEMINI_MODEL).
+
 ## Update Dec 8 (evening)
 - Works live (dev): intake -> Jira issue KAN-5, KAN-6 created through the rules fallback (Gemini returned 503 overload). 424 fixed by the LLM time budget.
 - Added (untested live): provider chain Gemini -> Groq -> OpenRouter, needs `GROQ_API_KEY`, then deploy + `forge install --upgrade`.

@@ -1,7 +1,7 @@
 import { fetch } from '@forge/api';
 import { callGemini } from './gemini.js';
 import * as chainNs from './lib/chain.js';
-const { makeChain } = chainNs.default || chainNs;
+const { makeChain, pickModel } = chainNs.default || chainNs;
 
 // OpenAI-style chat endpoint, used by Groq and OpenRouter.
 async function chat({ url, key, model, prompt, json }) {
@@ -19,7 +19,7 @@ async function chat({ url, key, model, prompt, json }) {
   });
   if (!res.ok) {
     let detail = '';
-    try { detail = (await res.text()).slice(0, 80); } catch (e) { detail = ''; }
+    try { detail = (await res.text()).slice(0, 160); } catch (e) { detail = ''; }
     throw new Error(`HTTP ${res.status} ${detail}`);
   }
   const data = await res.json();
@@ -28,13 +28,34 @@ async function chat({ url, key, model, prompt, json }) {
   return out;
 }
 
+const GROQ_PREFERRED = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+let groqModel;
+
+// Ask Groq which models this key can use, so a renamed or retired model cannot break us.
+async function groqModelFor(key) {
+  if (process.env.GROQ_MODEL) return process.env.GROQ_MODEL;
+  if (groqModel) return groqModel;
+  let ids = [];
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${key}` } });
+    if (res.ok) {
+      const data = await res.json();
+      ids = ((data && data.data) || []).map((m) => m.id);
+    }
+  } catch (e) {
+    ids = [];
+  }
+  groqModel = pickModel(ids, GROQ_PREFERRED, GROQ_PREFERRED[0]);
+  return groqModel;
+}
+
 export function providers() {
   const list = [];
   if (process.env.GEMINI_API_KEY) list.push({ name: 'gemini', call: callGemini });
   if (process.env.GROQ_API_KEY) {
     list.push({
       name: 'groq',
-      call: (prompt) => chat({ url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, model: 'llama-3.3-70b-versatile', prompt, json: true }),
+      call: async (prompt) => chat({ url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, model: await groqModelFor(process.env.GROQ_API_KEY), prompt, json: false }),
     });
   }
   if (process.env.OPENROUTER_API_KEY) {
