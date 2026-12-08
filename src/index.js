@@ -43,6 +43,7 @@ export async function intake(req) {
     });
     return json(out.status, out.body);
   } catch (e) {
+    console.log('intake error:', String((e && e.stack) || e));
     return json(500, { error: String((e && e.message) || e) });
   }
 }

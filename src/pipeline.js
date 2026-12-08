@@ -2,6 +2,25 @@ import * as triageNs from './lib/triage.js';
 import { RANK, clean, labelOf } from './util.js';
 const lib = triageNs.default || triageNs;
 
+// Forge web triggers must answer in about 25 seconds. Give the LLM a shared time
+// budget; when it runs out, triage falls back to rules instead of the call dying.
+function withBudget(fn, ms) {
+  const end = Date.now() + ms;
+  return async (prompt) => {
+    const left = end - Date.now();
+    if (left <= 0) throw new Error('LLM time budget used up');
+    let timer;
+    try {
+      return await Promise.race([
+        fn(prompt),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('LLM timed out')), left); }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
 // Core flow with injected dependencies so it can be tested without Forge.
 // deps: { projectKey, searchIssues, callLlm, createIssue, commentOnDuplicate }
 export async function processSignal(signal, deps) {
@@ -15,18 +34,21 @@ export async function processSignal(signal, deps) {
 
   let usedLlm = false;
   const callLlm = deps.callLlm
-    ? async (p) => {
+    ? withBudget(async (p) => {
         const out = await deps.callLlm(p);
         usedLlm = true;
         return out;
-      }
+      }, deps.llmBudgetMs || 9000)
     : null;
   const result = await lib.triageWithFallback(signal, callLlm, related);
   const t = (result && result.triage) || result || {};
   const source = (result && result.source) || (usedLlm ? 'gemini' : 'rules');
+  const errors = ((result && result.errors) || []).slice(0, 3).map((e) => clean(e, 160));
+  if (errors.length) console.log('triage fallback reasons:', JSON.stringify(errors));
+  const extra = { triage_source: source, triage_errors: errors };
 
   if (t.is_actionable === false) {
-    return { status: 200, body: { ok: true, action: 'filtered', reason: clean(t.why_it_matters || t.summary, 200), triage_source: source } };
+    return { status: 200, body: { ok: true, action: 'filtered', reason: clean(t.why_it_matters || t.summary, 200), ...extra } };
   }
 
   const dept = String(t.department || 'Ops');
@@ -39,10 +61,10 @@ export async function processSignal(signal, deps) {
   );
   if (dup.length) {
     await deps.commentOnDuplicate(dup[0], signal, t, priority, source);
-    return { status: 200, body: { ok: true, action: 'commented', issue: dup[0].key, triage_source: source } };
+    return { status: 200, body: { ok: true, action: 'commented', issue: dup[0].key, ...extra } };
   }
 
   const r = await deps.createIssue({ key, signal, t, dept, priority, dedup: topic, hash, related, source });
   if (!r.ok) return { status: 502, body: { error: 'jira_error', status: r.status, detail: r.data } };
-  return { status: 200, body: { ok: true, action: 'created', issue: r.data.key, department: dept, priority, triage_source: source } };
+  return { status: 200, body: { ok: true, action: 'created', issue: r.data.key, department: dept, priority, ...extra } };
 }

@@ -34,6 +34,10 @@ Last updated: 2026-12-03
 - `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
 - `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
 
+## Update Dec 8 (later)
+- Live test of Stage 2 on Forge dev: token check passes, but the call returned 424 (function crash or timeout). Suspect: Gemini call too slow for the 25 s webtrigger limit.
+- Fix pushed (untested live): 9 s shared LLM time budget, then rules fallback; answer now includes `triage_errors`; Gemini thinking off; `docs/RUNBOOK.md` added.
+
 ## Update Dec 8
 - Works (code + 23 local tests): intake -> Gemini triage (rules fallback) -> noise filter -> dedup (signal hash + topic label) -> Jira issue or comment. Project key is looked up, not hardcoded.
 - Not yet tested live: Gemini call on Forge (needs `forge variables set --encrypt GEMINI_API_KEY`, then `forge deploy` + `forge install --upgrade` because manifest egress changed).

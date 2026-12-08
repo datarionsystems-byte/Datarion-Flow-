@@ -14,10 +14,14 @@ export async function callGemini(prompt) {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text }] }],
-          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 1024, responseMimeType: 'application/json', ...(model === 'gemini-2.5-flash' ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
         }),
       });
-      if (!res.ok) throw new Error(`Gemini ${model} HTTP ${res.status}`);
+      if (!res.ok) {
+        let detail = '';
+        try { detail = (await res.text()).slice(0, 120); } catch (e) { detail = ''; }
+        throw new Error(`Gemini ${model} HTTP ${res.status} ${detail}`);
+      }
       const data = await res.json();
       const c = data && data.candidates && data.candidates[0];
       const parts = c && c.content && c.content.parts;

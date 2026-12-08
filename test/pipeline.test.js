@@ -59,3 +59,16 @@ test('signalHash ignores timestamp, sender and case', () => {
   const b = lib.normalizeSignal({ channel: 'gmail', sender: 'B', text: 'q4 METRICS please', timestamp: '2026-12-08T00:00:00Z' });
   assert.equal(lib.signalHash(a), lib.signalHash(b));
 });
+
+test('slow LLM falls back to rules inside the time budget and reports why', async () => {
+  const { processSignal } = await import('../src/pipeline.js');
+  const lib = require('../src/lib/triage.js');
+  const { deps, calls } = makeDeps({ callLlm: () => new Promise(() => {}) });
+  deps.llmBudgetMs = 50;
+  const started = Date.now();
+  const out = await processSignal(lib.normalizeSignal({ channel: 'gmail', sender: 'I', text: 'Can we get Q4 metrics before Friday?' }), deps);
+  assert.ok(Date.now() - started < 1000);
+  assert.equal(out.body.triage_source, 'rules');
+  assert.ok(out.body.triage_errors.length >= 1);
+  assert.equal(calls.created.length, 1);
+});
