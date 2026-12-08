@@ -1,0 +1,61 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+
+function makeDeps(over = {}) {
+  const calls = { created: [], commented: [], jql: [] };
+  const deps = {
+    projectKey: async () => 'DAT',
+    searchIssues: async (jql) => {
+      calls.jql.push(jql);
+      return over.dup && jql.includes('labels in') ? [{ key: 'DAT-1', fields: { priority: { name: 'Medium' } } }] : [];
+    },
+    callLlm: over.callLlm === undefined ? null : over.callLlm,
+    createIssue: async (a) => { calls.created.push(a); return { ok: true, data: { key: 'DAT-9' } }; },
+    commentOnDuplicate: async (...a) => { calls.commented.push(a); },
+  };
+  return { deps, calls };
+}
+
+async function run(signal, over) {
+  const { processSignal } = await import('../src/pipeline.js');
+  const lib = require('../src/lib/triage.js');
+  const { deps, calls } = makeDeps(over);
+  const out = await processSignal(lib.normalizeSignal(signal), deps);
+  return { out, calls };
+}
+
+test('creates an issue for an actionable signal (rules fallback, no LLM)', async () => {
+  const { out, calls } = await run({ channel: 'gmail', sender: 'Investor', text: 'Can we get Q4 metrics before Friday?' });
+  assert.equal(out.body.action, 'created');
+  assert.equal(out.body.issue, 'DAT-9');
+  assert.equal(calls.created.length, 1);
+  assert.match(calls.created[0].hash, /^sig-[0-9a-f]{12}$/);
+});
+
+test('filters noise without touching Jira', async () => {
+  const { out, calls } = await run({ channel: 'slack', sender: 'Team', text: 'Anyone want coffee?' });
+  assert.equal(out.body.action, 'filtered');
+  assert.equal(calls.created.length, 0);
+  assert.equal(calls.commented.length, 0);
+});
+
+test('comments on an existing issue when the label already exists', async () => {
+  const { out, calls } = await run({ channel: 'gmail', sender: 'Investor', text: 'Can we get Q4 metrics before Friday?' }, { dup: true });
+  assert.equal(out.body.action, 'commented');
+  assert.equal(out.body.issue, 'DAT-1');
+  assert.equal(calls.created.length, 0);
+  assert.equal(calls.commented.length, 1);
+});
+
+test('project key comes from deps, never hardcoded', async () => {
+  const { calls } = await run({ channel: 'gmail', sender: 'x', text: 'Can we get Q4 metrics before Friday?' });
+  assert.ok(calls.jql.every((q) => q.includes('project = "DAT"')));
+});
+
+test('signalHash ignores timestamp, sender and case', () => {
+  const lib = require('../src/lib/triage.js');
+  const a = lib.normalizeSignal({ channel: 'gmail', sender: 'A', text: 'Q4 metrics, please!', timestamp: '2026-12-01T00:00:00Z' });
+  const b = lib.normalizeSignal({ channel: 'gmail', sender: 'B', text: 'q4 METRICS please', timestamp: '2026-12-08T00:00:00Z' });
+  assert.equal(lib.signalHash(a), lib.signalHash(b));
+});

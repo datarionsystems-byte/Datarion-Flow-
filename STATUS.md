@@ -34,6 +34,11 @@ Last updated: 2026-12-03
 - `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
 - `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
 
+## Update Dec 8
+- Works (code + 23 local tests): intake -> Gemini triage (rules fallback) -> noise filter -> dedup (signal hash + topic label) -> Jira issue or comment. Project key is looked up, not hardcoded.
+- Not yet tested live: Gemini call on Forge (needs `forge variables set --encrypt GEMINI_API_KEY`, then `forge deploy` + `forge install --upgrade` because manifest egress changed).
+- Not built: graph, Rovo agent, MCP, UI.
+
 ## Update Dec 6
 - Works: Forge app deployed and installed (dev); webtrigger intake with token creates a Jira issue (tested: KAN-1, KAN-2).
 - Not built yet: triage, graph, Rovo agent, MCP, UI.

@@ -274,7 +274,14 @@ async function triageWithFallback(signal, callLlm, relatedIssues = []) {
   return { triage: ruleBasedTriage(signal), source: 'rules', attempts, errors };
 }
 
+// Stable hash of the normalized signal (channel + text, no timestamps or sender).
+function signalHash(signal) {
+  const norm = String(signal.channel) + '|' + String(signal.text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return 'sig-' + crypto.createHash('sha256').update(norm).digest('hex').slice(0, 12);
+}
+
 module.exports = {
+  signalHash,
   CHANNELS,
   ORIGINS,
   DEPARTMENTS,

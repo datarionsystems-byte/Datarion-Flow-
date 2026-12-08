@@ -15,7 +15,7 @@ export async function commentOnDuplicate(first, signal, t, priority, source) {
   }
 }
 
-export async function createIssue({ key, signal, t, dept, priority, dedup, related, source }) {
+export async function createIssue({ key, signal, t, dept, priority, dedup, hash, related, source }) {
   const fields = {
     project: { key },
     issuetype: { name: 'Task' },
@@ -33,7 +33,7 @@ export async function createIssue({ key, signal, t, dept, priority, dedup, relat
       heading('Triage'),
       para(`Department ${dept}, urgency ${t.urgency == null ? 'n/a' : t.urgency}/10, confidence ${t.confidence == null ? 'n/a' : t.confidence}, source ${source}.`),
     ]),
-    labels: ['datarion-flow', `dept-${dept.toLowerCase()}`, dedup, `origin-${signal.origin}`],
+    labels: ['datarion-flow', `dept-${dept.toLowerCase()}`, dedup, hash, `origin-${signal.origin}`],
     priority: { name: priority },
   };
   let r = await jira('POST', route`/rest/api/3/issue`, { fields });
