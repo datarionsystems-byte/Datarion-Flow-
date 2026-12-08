@@ -81,6 +81,10 @@ modules:
         Rules: be short and direct. Use only data from your actions. Never invent
         issue keys, numbers or names. If there is nothing urgent, say so.
         Output: a short answer first, then a list of issue keys with one line each.
+      actions:
+        - list-urgent-signals
+        - explain-signal
+        - create-issue-from-text
       conversationStarters:
         - "What needs me today, and why?"
         - "Explain KAN-8"
