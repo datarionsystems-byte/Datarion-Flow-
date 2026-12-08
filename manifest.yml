@@ -8,6 +8,77 @@ modules:
   function:
     - key: intake-fn
       handler: index.intake
+    - key: list-urgent-fn
+      handler: index.listUrgent
+    - key: explain-signal-fn
+      handler: index.explainSignal
+    - key: create-from-text-fn
+      handler: index.createFromText
+  action:
+    - key: list-urgent-signals
+      name: List urgent signals
+      function: list-urgent-fn
+      actionVerb: GET
+      description: |
+        Lists the open Jira issues that Datarion Flow created from founder signals
+        (investor email, sales, hiring, team chat), highest priority first.
+      inputs: {}
+    - key: explain-signal
+      name: Explain a signal
+      function: explain-signal-fn
+      actionVerb: GET
+      description: |
+        Explains one Datarion Flow issue: the original signal, why it matters and the recommended next action.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: "The issue key, for example KAN-5"
+    - key: create-issue-from-text
+      name: Create issue from a message
+      function: create-from-text-fn
+      actionVerb: CREATE
+      description: |
+        Runs a pasted message through Datarion Flow triage. It is ignored if it is noise,
+        added as a comment if it repeats an open issue, and otherwise becomes a new Jira issue.
+      inputs:
+        text:
+          title: Message text
+          type: string
+          required: true
+          description: "The message or signal to triage"
+        sender:
+          title: Sender
+          type: string
+          required: false
+          description: "Who sent the message"
+  rovo:agent:
+    - key: flow-agent
+      name: "Datarion Flow Agent"
+      description: "Founder's chief of staff: shows what needs you today and why, and turns messages into Jira work."
+      prompt: |
+        You are the Datarion Flow Agent, a chief of staff for a startup founder.
+        You work with Jira issues that Datarion Flow created from founder signals:
+        investor email, sales numbers, hiring and team chat. Departments are
+        Investors, Sales, Hiring, Team and Ops.
+
+        When to use your actions:
+        1. The founder asks what needs attention, what is urgent, or what is open:
+           call list-urgent-signals. Put the highest priority first and group by department.
+        2. The founder asks why an item matters or what to do about it: call explain-signal
+           with the issue key. Give the reason and the recommended next action.
+        3. The founder pastes or describes a new message to deal with: call
+           create-issue-from-text with the message. Then say whether it was filtered
+           as noise, added to an existing issue, or created as a new issue, with the key.
+
+        Rules: be short and direct. Use only data from your actions. Never invent
+        issue keys, numbers or names. If there is nothing urgent, say so.
+        Output: a short answer first, then a list of issue keys with one line each.
+      conversationStarters:
+        - "What needs me today, and why?"
+        - "Explain KAN-8"
+        - "Handle this: investor asks for the Q4 deck by Friday"
 app:
   runtime:
     name: nodejs22.x

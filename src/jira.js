@@ -27,6 +27,11 @@ export async function projectKey() {
 }
 
 export async function searchIssues(jql) {
-  const r = await jira('GET', route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,priority,labels&maxResults=10`);
+  const r = await jira('GET', route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,priority,labels,created&maxResults=10`);
   return r.ok && Array.isArray(r.data.issues) ? r.data.issues : [];
+}
+
+export async function getIssue(issueKey) {
+  const r = await jira('GET', route`/rest/api/3/issue/${issueKey}?fields=summary,status,priority,labels,description`);
+  return r.ok ? r.data : null;
 }

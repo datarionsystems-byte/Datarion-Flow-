@@ -24,3 +24,11 @@ export const heading = (text) => ({ type: 'heading', attrs: { level: 3 }, conten
 export const doc = (blocks) => ({ type: 'doc', version: 1, content: blocks });
 export const labelOf = (k) =>
   'flow-' + (String(k || 'general').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'general');
+
+// Flatten Atlassian Document Format (ADF) to plain text.
+export function textOfAdf(node) {
+  if (!node) return '';
+  if (typeof node.text === 'string') return node.text;
+  const inner = Array.isArray(node.content) ? node.content.map(textOfAdf).join(node.type === 'doc' ? '' : '') : '';
+  return ['paragraph', 'heading', 'listItem'].includes(node.type) ? inner + '\n' : inner;
+}

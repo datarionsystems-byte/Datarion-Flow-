@@ -1,8 +1,8 @@
 import { json, header, queryParam, clean } from './util.js';
 import { processSignal } from './pipeline.js';
-import { projectKey, searchIssues } from './jira.js';
-import { llmChain } from './llm.js';
-import { commentOnDuplicate, createIssue } from './actions.js';
+import { getIssue } from './jira.js';
+import { makeDeps } from './deps.js';
+import { makeAgentActions } from './agent.js';
 import * as triageNs from './lib/triage.js';
 const triageLib = triageNs.default || triageNs;
 
@@ -34,16 +34,16 @@ export async function intake(req) {
       origin: body.origin === 'demo' ? 'demo' : 'real',
     });
 
-    const out = await processSignal(signal, {
-      projectKey,
-      searchIssues,
-      callLlm: llmChain(),
-      createIssue,
-      commentOnDuplicate,
-    });
+    const out = await processSignal(signal, makeDeps());
     return json(out.status, out.body);
   } catch (e) {
     console.log('intake error:', String((e && e.stack) || e));
     return json(500, { error: String((e && e.message) || e) });
   }
 }
+
+// Rovo agent actions (see manifest.yml: action modules). They return plain objects.
+const agent = () => makeAgentActions({ ...makeDeps(), getIssue });
+export const listUrgent = (payload, context) => agent().listUrgent(payload, context);
+export const explainSignal = (payload, context) => agent().explainSignal(payload, context);
+export const createFromText = (payload, context) => agent().createFromText(payload, context);

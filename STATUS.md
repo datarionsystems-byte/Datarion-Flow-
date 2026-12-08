@@ -34,6 +34,11 @@ Last updated: 2026-12-03
 - `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
 - `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
 
+## Update Dec 8 (11:30)
+- Works live (dev): AI triage through Groq/Gemini chain (KAN-8, `triage_source: llm`).
+- Built, NOT tested live: Flow Agent (rovo:agent) with 3 actions: list-urgent-signals, explain-signal, create-issue-from-text. Phase 0 spike (c) is open until it shows in Rovo chat.
+- Still not built: Teamwork Graph connector, rovo:mcp, Command Center page.
+
 ## Update Dec 8 (11:20)
 - Works live (dev): dedup. Second signal about the same topic added a comment to KAN-7 instead of a new issue.
 - Found live: `gemini-2.5-flash` is retired (404) and Groq's `llama-3.3-70b-versatile` returned 404 for this key. Fix pushed: Gemini uses `gemini-flash-latest`; Groq model is discovered from `/models` (override with GROQ_MODEL / GEMINI_MODEL).

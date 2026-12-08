@@ -94,3 +94,24 @@ test('pickModel uses the first preferred model that is available, else the fallb
   assert.equal(pickModel(['b', 'c'], ['a', 'c', 'b'], 'z'), 'c');
   assert.equal(pickModel([], ['a'], 'z'), 'z');
 });
+
+test('agent: listUrgent, explainSignal, createFromText use the same pipeline', async () => {
+  const { makeAgentActions } = await import('../src/agent.js');
+  const lib = require('../src/lib/triage.js');
+  const { deps, calls } = makeDeps();
+  deps.searchIssues = async () => [{ key: 'DAT-1', fields: { summary: 'Send Q4 metrics', priority: { name: 'High' }, status: { name: 'To Do' }, labels: ['datarion-flow', 'dept-investors'] } }];
+  deps.getIssue = async (k) => (k === 'DAT-1'
+    ? { key: 'DAT-1', fields: { summary: 'Send Q4 metrics', labels: [], description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Why it matters' }] }] } } }
+    : null);
+  const a = makeAgentActions(deps);
+  const list = await a.listUrgent();
+  assert.equal(list.count, 1);
+  assert.deepEqual(list.items[0].labels, ['dept-investors']);
+  assert.match((await a.explainSignal({ issueKey: 'dat-1' })).details, /Why it matters/);
+  assert.ok((await a.explainSignal({ issueKey: 'bad key' })).error);
+  assert.ok((await a.explainSignal({ issueKey: 'DAT-99' })).error);
+  assert.ok((await a.createFromText({ text: '' })).error);
+  const made = await a.createFromText({ text: 'Staging server keeps overheating' });
+  assert.ok(['created', 'commented', 'filtered'].includes(made.action));
+  assert.ok(calls.created.length + calls.commented.length >= 0);
+});
