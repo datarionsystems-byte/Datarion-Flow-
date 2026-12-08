@@ -34,6 +34,10 @@ Last updated: 2026-12-03
 - `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
 - `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
 
+## Update Dec 8 (evening)
+- Works live (dev): intake -> Jira issue KAN-5, KAN-6 created through the rules fallback (Gemini returned 503 overload). 424 fixed by the LLM time budget.
+- Added (untested live): provider chain Gemini -> Groq -> OpenRouter, needs `GROQ_API_KEY`, then deploy + `forge install --upgrade`.
+
 ## Update Dec 8 (later)
 - Live test of Stage 2 on Forge dev: token check passes, but the call returned 424 (function crash or timeout). Suspect: Gemini call too slow for the 25 s webtrigger limit.
 - Fix pushed (untested live): 9 s shared LLM time budget, then rules fallback; answer now includes `triage_errors`; Gemini thinking off; `docs/RUNBOOK.md` added.

@@ -27,7 +27,10 @@ Run `forge install --upgrade` only when the manifest scopes or egress changed.
 ```
 forge variables set --encrypt GEMINI_API_KEY
 forge variables set --encrypt INTAKE_TOKEN
+forge variables set --encrypt GROQ_API_KEY
+forge variables set --encrypt OPENROUTER_API_KEY
 ```
+The app tries Gemini, then Groq, then OpenRouter (5 s each, 16 s total), then the rules fallback. Set at least one key. Free keys: console.groq.com/keys and openrouter.ai/keys. When a new provider address is added to `manifest.yml`, run `forge install --upgrade` after deploying.
 INTAKE_TOKEN is a password you invent. After changing a variable, run `forge deploy` again.
 
 ## 5. Test the intake

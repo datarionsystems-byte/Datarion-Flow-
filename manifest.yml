@@ -18,6 +18,8 @@ permissions:
     fetch:
       backend:
         - address: https://generativelanguage.googleapis.com
+        - address: https://api.groq.com
+        - address: https://openrouter.ai
   scopes:
     - read:jira-work
     - write:jira-work

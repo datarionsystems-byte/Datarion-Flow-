@@ -3,7 +3,7 @@ import { RANK, clean, labelOf } from './util.js';
 const lib = triageNs.default || triageNs;
 
 // Forge web triggers must answer in about 25 seconds. Give the LLM a shared time
-// budget; when it runs out, triage falls back to rules instead of the call dying.
+// budget (all providers together); when it runs out, triage falls back to rules instead of the call dying.
 function withBudget(fn, ms) {
   const end = Date.now() + ms;
   return async (prompt) => {
@@ -38,7 +38,7 @@ export async function processSignal(signal, deps) {
         const out = await deps.callLlm(p);
         usedLlm = true;
         return out;
-      }, deps.llmBudgetMs || 9000)
+      }, deps.llmBudgetMs || 16000)
     : null;
   const result = await lib.triageWithFallback(signal, callLlm, related);
   const t = (result && result.triage) || result || {};

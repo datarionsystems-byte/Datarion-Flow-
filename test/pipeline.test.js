@@ -72,3 +72,19 @@ test('slow LLM falls back to rules inside the time budget and reports why', asyn
   assert.ok(out.body.triage_errors.length >= 1);
   assert.equal(calls.created.length, 1);
 });
+
+test('provider chain: falls through failing and slow providers to the next one', async () => {
+  const { makeChain } = require('../src/lib/chain.js');
+  const chain = makeChain([
+    { name: 'a', call: async () => { throw new Error('HTTP 503'); } },
+    { name: 'b', call: () => new Promise(() => {}) },
+    { name: 'c', call: async () => '{"ok":true}' },
+  ], 40);
+  assert.equal(await chain('x'), '{"ok":true}');
+});
+
+test('provider chain: reports every failure when all providers fail', async () => {
+  const { makeChain } = require('../src/lib/chain.js');
+  const chain = makeChain([{ name: 'a', call: async () => { throw new Error('boom'); } }], 40);
+  await assert.rejects(chain('x'), /a: boom/);
+});

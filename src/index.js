@@ -1,7 +1,7 @@
 import { json, header, queryParam, clean } from './util.js';
 import { processSignal } from './pipeline.js';
 import { projectKey, searchIssues } from './jira.js';
-import { callGemini } from './gemini.js';
+import { llmChain } from './llm.js';
 import { commentOnDuplicate, createIssue } from './actions.js';
 import * as triageNs from './lib/triage.js';
 const triageLib = triageNs.default || triageNs;
@@ -37,7 +37,7 @@ export async function intake(req) {
     const out = await processSignal(signal, {
       projectKey,
       searchIssues,
-      callLlm: process.env.GEMINI_API_KEY ? callGemini : null,
+      callLlm: llmChain(),
       createIssue,
       commentOnDuplicate,
     });

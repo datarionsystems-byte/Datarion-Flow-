@@ -1,6 +1,6 @@
 import { fetch } from '@forge/api';
 
-const MODELS = ['gemini-2.5-flash', 'gemini-flash-latest'];
+const MODELS = ['gemini-2.5-flash'];
 
 export async function callGemini(prompt) {
   const key = process.env.GEMINI_API_KEY;
