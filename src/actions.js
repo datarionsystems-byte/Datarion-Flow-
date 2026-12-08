@@ -18,7 +18,7 @@ export async function commentOnDuplicate(first, signal, t, priority, source) {
 export async function createIssue({ key, signal, t, dept, priority, dedup, hash, related, source }) {
   const fields = {
     project: { key },
-    issuetype: { name: 'Task' },
+    issuetype: { name: t.issue_type || 'Task' },
     summary: clean(t.summary || signal.text, 200),
     description: doc([
       heading('Signal'),
@@ -37,6 +37,11 @@ export async function createIssue({ key, signal, t, dept, priority, dedup, hash,
     priority: { name: priority },
   };
   let r = await jira('POST', route`/rest/api/3/issue`, { fields });
+  // Some projects have no Bug or Story type.
+  if (!r.ok && fields.issuetype.name !== 'Task' && JSON.stringify(r.data).toLowerCase().includes('issue')) {
+    fields.issuetype = { name: 'Task' };
+    r = await jira('POST', route`/rest/api/3/issue`, { fields });
+  }
   if (!r.ok && JSON.stringify(r.data).toLowerCase().includes('priority')) {
     delete fields.priority;
     r = await jira('POST', route`/rest/api/3/issue`, { fields });

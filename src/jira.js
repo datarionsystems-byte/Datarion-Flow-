@@ -16,14 +16,20 @@ export async function jira(method, path, body) {
   return { ok: res.ok, status: res.status, data };
 }
 
-let cachedKey;
+// No caching: one running instance can serve several sites, and each has its own projects.
 export async function projectKey() {
-  if (cachedKey) return cachedKey;
-  const r = await jira('GET', route`/rest/api/3/project/search?query=Datarion`);
-  const first = r.data.values && r.data.values[0];
-  if (!first) throw new Error('No Jira project matching "Datarion" is visible to the app');
-  cachedKey = first.key;
-  return cachedKey;
+  // Prefer a "Datarion" project, else the first software project, else any project.
+  const tries = [
+    route`/rest/api/3/project/search?query=Datarion&maxResults=1`,
+    route`/rest/api/3/project/search?typeKey=software&orderBy=key&maxResults=1`,
+    route`/rest/api/3/project/search?orderBy=key&maxResults=1`,
+  ];
+  for (const path of tries) {
+    const r = await jira('GET', path);
+    const first = r.data.values && r.data.values[0];
+    if (first) return first.key;
+  }
+  throw new Error('No Jira project is visible to the app. Create one, then try again.');
 }
 
 export async function searchIssues(jql) {

@@ -31,6 +31,9 @@ export function makeAgentActions(deps) {
       if (!ISSUE_KEY.test(issueKey)) return { error: 'Please give a Jira issue key like KAN-5.' };
       const issue = await deps.getIssue(issueKey);
       if (!issue) return { error: `Issue ${issueKey} was not found.` };
+      if (!((issue.fields && issue.fields.labels) || []).includes('datarion-flow')) {
+        return { error: `${issueKey} is not a Datarion Flow issue.` };
+      }
       return { ...brief(issue), details: clean(textOfAdf(issue.fields && issue.fields.description), 1800) };
     },
 

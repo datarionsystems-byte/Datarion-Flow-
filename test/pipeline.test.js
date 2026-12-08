@@ -101,9 +101,10 @@ test('agent: listUrgent, explainSignal, createFromText use the same pipeline', a
   const { deps, calls } = makeDeps();
   deps.searchIssues = async () => [{ key: 'DAT-1', fields: { summary: 'Send Q4 metrics', priority: { name: 'High' }, status: { name: 'To Do' }, labels: ['datarion-flow', 'dept-investors'] } }];
   deps.getIssue = async (k) => (k === 'DAT-1'
-    ? { key: 'DAT-1', fields: { summary: 'Send Q4 metrics', labels: [], description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Why it matters' }] }] } } }
-    : null);
+    ? { key: 'DAT-1', fields: { summary: 'Send Q4 metrics', labels: ['datarion-flow'], description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Why it matters' }] }] } } }
+    : k === 'DAT-2' ? { key: 'DAT-2', fields: { summary: 'Private', labels: [] } } : null);
   const a = makeAgentActions(deps);
+  assert.match((await a.explainSignal({ issueKey: 'DAT-2' })).error, /not a Datarion Flow issue/);
   const list = await a.listUrgent();
   assert.equal(list.count, 1);
   assert.deepEqual(list.items[0].labels, ['dept-investors']);
