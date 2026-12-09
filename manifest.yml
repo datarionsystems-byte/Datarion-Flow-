@@ -1,4 +1,11 @@
 modules:
+  rovo:mcp:
+    - key: flow-mcp
+      name: Datarion Flow MCP
+      tools:
+        - list-urgent-signals
+        - explain-signal
+        - create-issue-from-text
   graph:connector:
     - key: flow-connector
       name: Datarion Flow
