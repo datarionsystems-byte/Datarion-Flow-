@@ -114,10 +114,6 @@ modules:
         - "Explain my most urgent signal"
         - "Handle this: investor asks for the Q4 deck by Friday"
 app:
-  rovo:
-    tag: dflow
-    description: Founder command center that triages signals into Jira work
-    keywords: ["signals","triage","investors"]
   runtime:
     name: nodejs22.x
     memoryMB: 256
