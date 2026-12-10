@@ -1,106 +1,101 @@
 # Datarion Flow
 
-**The founder's command center, built on Atlassian. Every signal that needs you lands in one graph, and gets acted on in Jira.**
+**A founder command center inside Jira. Messy signals go in, triaged and tracked work comes out, and one Rovo agent answers "what needs me today?"**
 
-Founders do not lack information. They lack a way to see what matters. An investor email, a stalled deal, a candidate who accepted, a team message about a broken system: each one lives in a different tool, and the urgent one is always buried under the noise.
+Founders do not lack information. They lack a way to see what matters. An investor message, a stalled deal, a candidate who accepted, a team message about a broken server: each one lands in a different place, and the urgent one is buried under the noise.
 
-Datarion Flow connects those channels to Atlassian's Teamwork Graph, lets a Rovo agent reason across all of them, and turns what matters into owned, tracked work in Jira.
+Datarion Flow reads each signal with AI, decides if it matters, and turns it into an owned, prioritized Jira issue with a reason. A Rovo agent then tells you what needs you, and why.
 
-> Built with Atlassian Forge for Codegeist 2026.
+> Built with Atlassian Forge for Codegeist 2026. Built from a phone, in Kenya.
 
----
+- Category: Apps for Business Teams
+- Bonus entries: Best Agents (Rovo), Best App with Atlassian MCP, Best Teamwork Graph Integration
+- Privacy policy: https://gist.github.com/datarionsystems-byte/cefde78a7a79f4f44da724fedf4f9348
 
-## The idea in one picture
+## How it works
 
 ```
- Gmail (investors)   Slack (team)   Sales dashboard   Hiring platform
-        \                |                |                 /
-         +---------- Datarion Flow connectors ------------+
-                              |
-                    TEAMWORK GRAPH  (the memory)
-              every signal, person, issue and page, linked
-                              |
-                    ROVO AGENT + MCP TOOLS  (the brain)
-            "What needs me today, and why?"  triage, explain, act
-                              |
-                           JIRA  (the action)
-              owned, prioritized, tracked work with full context
+ Signal (investor, team, sales, hiring)
+        |
+ Forge webtrigger  /  Rovo agent "create issue from text"
+        |
+ AI triage: Gemini, then Groq, then rules   (never fails silently)
+        |
+ Noise is filtered. Same topic again = a comment, not a duplicate.
+        |
+ Jira issue: priority, department, why it matters, next action
+        |
+ Teamwork Graph object (so Rovo can find the signal)
+        |
+ Flow Agent in Rovo  +  the same actions as rovo:mcp tools
 ```
-
-## Why each Atlassian piece is essential
-
-| Piece | Its job | Without it |
-| --- | --- | --- |
-| **Teamwork Graph connector** | Brings signals from outside tools into the graph, linked to the people and work already there | The agent only sees Jira. Cross-channel context, the whole point, is gone |
-| **Rovo agent + Rovo MCP tools** | Reads the graph, decides what matters, explains why, and takes action. MCP tools let the founder ask from Rovo or from their own AI client | Just a static dashboard that someone has to read and sort |
-| **Jira** | Turns a decision into an owned, prioritized, tracked issue | A smart inbox where nothing gets done |
-
-Datarion Flow is not a bot that posts into Jira. Remove any one piece and the product stops working.
-
-## What it does
-
-- **Connects founder channels:** investor email, team chat, sales numbers, hiring pipeline.
-- **Separates signal from noise** using an LLM (Gemini, with OpenRouter fallback), and explains the business reason behind every decision.
-- **Builds context before acting:** related signals, related issues, and who owns them.
-- **Creates or updates Jira issues** with a clear summary, priority, "why it matters", and the recommended next step. Repeat signals update the same issue instead of creating duplicates.
-- **Answers in plain language** through a Rovo agent: "What do investors need from me before Friday?", "Which hires are waiting on a decision?"
-- **Exposes its tools over MCP** so the same answers are available from other AI clients.
 
 ## Status (honest)
 
-Last updated: _fill in after each work session_
+Last updated: 2026-12-10. We only claim what we tested.
 
 | Capability | Status |
 | --- | --- |
-| Forge app installs from an installation link | Planned |
-| Webhook intake of signals | Planned |
-| Teamwork Graph connector (signals into the graph) | Planned |
-| AI triage with structured output | Planned |
-| Jira issue creation, dedup, comments | Planned |
-| Rovo agent | Planned |
-| Rovo MCP tools | Planned |
-| Command Center screen in Jira | Planned |
+| Secure webtrigger intake creates a Jira issue | Works (tested on a development install) |
+| AI triage (Gemini, Groq, rules fallback) | Works (tested) |
+| Noise filter and dedup (comment on existing issue) | Works (tested) |
+| Flow Agent (`rovo:agent`, 3 actions) in Rovo chat | Works (tested on a development install) |
+| `rovo:mcp` tools called by a Rovo Studio agent | Works (tested, answer cited the tools) |
+| Teamwork Graph connector (`graph:connector`) | Works (tested, indexed object shown) |
+| Triage unit tests | 29 passing (`node --test`) |
+| Production deploy and install link | Deployed and installed. A full end-to-end test on the production install is still open. |
+| Command Center page in Jira | Not built |
+| Gmail forwarder for investor email | Not built |
+| Slack, sales and hiring connectors | Not built. Signals are pasted in or sent to the webtrigger. |
+| External MCP clients connecting to the app | Not enabled. The tools work inside Rovo only. |
 
-_Update each row to Working, Partial or Not built as the work moves. Only claim what runs._
+## What the agent can do
 
-## Real versus simulated
-
-- **Real:** the full pipeline: intake, graph ingestion, AI triage, Jira actions, agent answers.
-- **Real source:** investor email threads through a Gmail forwarder (to be confirmed when built).
-- **Simulated sources:** Slack, sales dashboard and hiring platform feeds use sample data in the same format a real connector would send. They run through the same pipeline and are labeled "demo" in the app.
+- **List urgent signals:** the open issues that need you, most urgent first.
+- **Explain a signal:** why it matters and the recommended next action.
+- **Create an issue from text:** paste any message and watch it go through the real pipeline.
 
 ## How it is built
 
-- **Platform:** Atlassian Forge (Node.js). No external servers to host.
-- **Modules:** `webtrigger` (intake), `graph:connector` (Teamwork Graph), `rovo:agent`, `rovo:mcp` plus `action`s (tools), `jira:projectPage` or `jira:globalPage` (Command Center), Forge Storage (dedup and state).
+- **Platform:** Atlassian Forge (Node.js 22). No external servers.
+- **Modules:** `webtrigger`, `function`, `rovo:agent`, `rovo:mcp`, `graph:connector`.
 - **Atlassian APIs:** Jira REST API v3, `@forge/teamwork-graph`.
-- **AI:** provider wrapper with Gemini primary and OpenRouter fallback. Strict JSON output, validation, and a rule-based fallback so the app never fails silently.
-- **Secrets:** stored as encrypted Forge variables. Nothing sensitive is in this repository.
+- **AI:** Gemini first, then Groq, then a rule-based fallback, with a time budget so Forge's limits are respected. Strict JSON output and validation.
+- **Secrets:** encrypted Forge variables (`GEMINI_API_KEY`, `GROQ_API_KEY`, `INTAKE_TOKEN`). Nothing sensitive is in this repository. See `.env.example` for names only.
+- **Data sent outside Atlassian:** signal text goes to Google (Gemini), Groq and OpenRouter for triage. Nothing else.
 
 ## Install and test (for judges)
 
-_To be completed before submission._
+You need a Jira Cloud site where you are an **admin**, with **Rovo turned on** and at least one Jira project.
 
-1. Installation link: _add the link_
-2. Install on your Atlassian Cloud site and open the **Datarion Flow** page in Jira.
-3. Open the demo panel and press **Play sample feeds**.
-4. Watch signals arrive, noise get filtered, and issues appear in Jira with context.
-5. Open Rovo chat, pick **Flow Agent**, and ask: "What needs me today and why?"
+1. Install with the installation link: https://tinyurl.com/n54857hd (choose your site, Jira).
+2. Click **Ask Rovo** and choose **Datarion Flow Agent**.
+3. Paste: `Staging server keeps overheating, please look at it today.` Confirm the action. A new Jira issue appears with a priority and a department.
+4. Paste a message on the same topic again. It becomes a comment on the first issue, not a duplicate.
+5. Ask: `What needs my attention now?` The agent lists the urgent issues and why.
+6. **MCP:** in Rovo Studio choose Create agent, then Start from blank, then Tools, then Add tools. Add the Datarion Flow tools and ask `What needs me and why`. The answer cites `list-urgent-signals` and `explain-signal`.
+7. **Teamwork Graph:** in Atlassian Administration open Connected apps, then datarion-flow, and connect the Datarion Flow connector. Open it from Connectors to see an indexed object.
 
-Expected result: _describe what the judge should see_
+If a feature is not available on a site (for example the graph connector is not connected), the core flow (intake, triage, Jira, Rovo agent) still works.
 
-Note: Teamwork Graph and Rovo MCP features may require early-access features to be enabled on the site. If a feature is not available, the core flow (intake, triage, Jira, Rovo agent) still works, and the app tells you what is off.
+## Run the tests
+
+```
+npm install
+node --test
+```
 
 ## Roadmap
 
-- More connectors: calendar, payments, support desk.
-- Weekly founder briefing delivered inside Jira.
-- Predictive alerts for stalled deals and hiring bottlenecks.
+- A Command Center page in Jira.
+- An email forwarder so investor email arrives on its own.
+- External MCP client access.
+- More connectors: Slack, calendar, payments.
 
 ## License
 
-_Decision pending. See the repository owner's notes. Until a license file is added, all rights are reserved._
+All rights reserved until a license file is added.
 
 ---
 
-Built by Datarion.
+Built by Samuel at Datarion Systems.

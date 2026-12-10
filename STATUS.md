@@ -2,38 +2,33 @@
 
 Rule: README and the Devpost story may only claim what is under "Works".
 
-Last updated: 2026-12-03
+Last updated: 2026-12-10
 
-## Works (tested)
-- Triage logic as pure code in `src/lib/triage.js`: signal normalizing, prompt building, strict JSON checks, retry once, rule-based fallback. Tested locally with `node --test` (no Forge needed).
-- Demo signals in `fixtures/signals.json`, all labeled `origin: "demo"`.
+## Works (tested live, development install unless noted)
+- Webtrigger intake with token creates Jira issues.
+- AI triage chain Gemini -> Groq -> rules fallback, with a time budget (`triage_source: llm` seen live).
+- Noise filter and dedup: a second signal on the same topic became a comment on the first issue (MOBL-58).
+- Flow Agent (`rovo:agent`) in Rovo chat: create issue from text, list urgent signals, explain a signal.
+- `rovo:mcp` tools called by a custom Rovo Studio agent; its answer cited `list-urgent-signals` and `explain-signal`.
+- Teamwork Graph connector connected; an indexed object shown.
+- 29 local tests pass (`node --test`).
+- Production: deployed (v2.x), Distribution set to Sharing (Jira), installed on datarionsystems.atlassian.net, install link made.
 
 ## Partial
-- Nothing yet.
+- Production end-to-end test (agent creating an issue on the production install) still open. Rovo was not visible on the datarionsystems site in the mobile view.
 
 ## Not built
-- Forge app (manifest, deploy, install link)
-- Webtrigger intake
-- Teamwork Graph connector
-- LLM call (Gemini / OpenRouter wrapper) inside Forge
-- Jira issue creation, dedup comments
-- Rovo agent
-- Rovo MCP tools
 - Command Center page
-- Gmail forwarder (Apps Script)
+- Gmail forwarder
+- Slack / sales / hiring connectors (signals are pasted in or sent to the webtrigger)
+- External MCP client access
 
-## Phase 0 spikes (from AGENTS.md)
-- [ ] a. Forge hello world deployed and installed
-- [ ] b. graph:connector pushes one object
-- [ ] c. rovo:agent visible in Rovo chat (if not: use a Forge demo site)
-- [ ] d. rovo:mcp tool callable from a custom agent
-- [ ] e. Jira issue created through requestJira
-- [ ] f. Production deploy plus Sharing link installed from a second account
+## Open items
+- Privacy policy gist must name Google (Gemini), Groq and OpenRouter.
+- Devpost entry editable until Dec 22 2026 3pm EST.
+- Do not regenerate the install link, and keep Distribution on Sharing.
 
-## Notes for the agent that scaffolds Forge
-- `forge create` makes its own folder. Create the app in a temp folder, then move `manifest.yml`, `package.json` and `src/` here. Keep `src/lib/triage.js`, `fixtures/` and `test/`.
-- `src/lib/triage.js` is CommonJS and has no Forge imports. Call it from the Forge function and inject the LLM call.
-
+## History
 ## Update Dec 8 (11:30)
 - Works live (dev): AI triage through Groq/Gemini chain (KAN-8, `triage_source: llm`).
 - Built, NOT tested live: Flow Agent (rovo:agent) with 3 actions: list-urgent-signals, explain-signal, create-issue-from-text. Phase 0 spike (c) is open until it shows in Rovo chat.
